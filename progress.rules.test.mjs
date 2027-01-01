@@ -16,8 +16,50 @@ try {
     env
       .authenticatedContext(u, { firebase: { sign_in_provider: "google.com" } })
       .firestore();
+  const owner = db("owner");
+  const grant = (client, id) => f.doc(client, "inventoryAccess13", id);
+  const setGrant = (on) => env.withSecurityRulesDisabled(async (ctx) => {
+    await f.setDoc(grant(ctx.firestore(), "owner"), {allRewards:on});
+  });
+  const updateOwner = (state, card = Journey.show(state)) => f.writeBatch(owner)
+    .set(f.doc(owner,"progress13","owner"),state)
+    .set(f.doc(owner,"showcase13","owner"),card)
+    .commit();
+  await setGrant(true);
+  assert.equal((await f.getDoc(grant(owner, "owner"))).data().allRewards,true);
+  await assertFails(f.setDoc(grant(owner,"owner"),{allRewards:true}));
+  await assertFails(f.getDocs(f.collection(owner,"inventoryAccess13")));
+  let equipped=Journey.initial();
+  for(const item of Journey.rewards){
+    equipped=Journey.advance(equipped,{choice:item.i},true);
+    await updateOwner(equipped);
+    assert.equal(Journey.level(equipped),1);
+    assert.equal(Journey.xp(equipped),0);
+  }
+  assert.equal(Object.keys(equipped.wear).length,6);
+  await assertFails(updateOwner(equipped,{...Journey.show(equipped),level:99}));
+  await assertFails(updateOwner({...equipped,trips:1}));
+  await assertFails(updateOwner({...equipped,pins:[0]}));
+  await assertFails(updateOwner({...equipped,wear:{theme:25}}));
+  await assertFails(updateOwner({...equipped,wear:{theme:-1}}));
+  await setGrant(false);
+  await assertFails(updateOwner({...equipped,wear:{theme:20}}));
+  await updateOwner(Journey.initial());
+  await setGrant(true);
+  // Using the entire pack does not change XP, badges, or level gain.
+  const arrival={meters:1400,seconds:120,time:Date.now(),transport:1,trigger:0,demo:false};
+  const normal=Journey.advance(Journey.initial(),{row:arrival});
+  const withPack=Journey.advance(equipped,{row:arrival});
+  assert.equal(Journey.xp(normal),Journey.xp(withPack));
+  assert.equal(Journey.level(normal),Journey.level(withPack));
+  assert.deepEqual(Journey.earned(normal),Journey.earned(withPack));
+  await f.setDoc(f.doc(owner,"notebooks","owner"),{history:[arrival],saved:[]});
+  await updateOwner(withPack);
   const a = db("traveller"),
     b = db("other");
+  await assertFails(f.getDoc(grant(a,"owner")));
+  await assertFails(f.setDoc(grant(a,"traveller"),{allRewards:true}));
+  await assertFails(f.getDoc(f.doc(owner,"progress13","traveller")));
   const card = (t) => f.doc(t, "showcase13", "traveller");
   const ledger = (t) => f.doc(t, "progress13", "traveller");
   const notes = f.doc(a, "notebooks", "traveller");
@@ -40,6 +82,7 @@ try {
   await assertFails(commit({ ...state, trips: 2 }));
   await assertFails(commit(state, { ...Journey.show(state), level: 99 }));
   await assertFails(commit({ ...state, wear: { pin: 2 } }));
+  await assertFails(f.updateDoc(ledger(a),{wear:{theme:20}}));
   await assertFails(f.getDoc(ledger(b)));
   await assertFails(f.getDoc(card(b)));
   const api = socialStore(f, a, "traveller");
