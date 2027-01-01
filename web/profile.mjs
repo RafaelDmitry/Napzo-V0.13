@@ -195,9 +195,14 @@ function problem(e) {
       "Access denied. Check profile privacy or sign in again.",
       "Akses ditolak. Cek privasi profil atau masuk lagi.",
     );
+  if (["unavailable", "deadline-exceeded", "auth/network-request-failed"].includes(e.code))
+    return t(
+      "Could not connect. Check your connection and try again.",
+      "Gagal tersambung. Periksa koneksi dan coba lagi.",
+    );
   return t(
-    "Could not connect. Check your connection and try again.",
-    "Gagal tersambung. Periksa koneksi dan coba lagi.",
+    "Could not load the profile. Try again.",
+    "Profil gagal dimuat. Coba lagi.",
   );
 }
 function fail(e) {
@@ -750,9 +755,9 @@ async function render() {
     const db = await s.social();
     if (v !== version) return;
     const [profile, links, ledger] = await Promise.all([
-      s.progress().catch(()=>null),
       db.get("people", s.uid),
       db.connections(),
+      s.progress().catch(() => null),
     ]);
     if (v !== version) return;
     api = db;
