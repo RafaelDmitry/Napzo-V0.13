@@ -1,12 +1,20 @@
-# Napzo v0.12
+# Napzo v0.13
 
 A travel alarm for passengers. Open the map, allow location access if you want to centre it, then choose a destination. No destination is selected on launch. Search by name, enter latitude and longitude, or tap the map. Try simulation works without GPS.
 
-[Open Napzo](https://rafaeldmitry.github.io/Napzo-V0.12/) · [Account](https://rafaeldmitry.github.io/Napzo-V0.12/app.html#account)
+[Open Napzo](https://rafaeldmitry.github.io/Napzo-V0.13/) · [Account](https://rafaeldmitry.github.io/Napzo-V0.13/app.html#account)
+
+## Travel progress
+
+Open [Progress](https://rafaeldmitry.github.io/Napzo-V0.13/profile.html), [Badges](https://rafaeldmitry.github.io/Napzo-V0.13/profile.html#badges) or [Rewards](https://rafaeldmitry.github.io/Napzo-V0.13/profile.html#rewards). Pin three earned badges, preview locked rewards and switch unlocked items. Select an equipped sound under Built-in alarm. Local files and linked videos keep their own playback settings.
+
+A new GPS trip counts at the first ring with at least 25 measured metres and 10 seconds. Practice, time-only, backup and repeated alarms do not count. Each trip earns 20 XP, each whole kilometre 1, each badge 50 and each new identified city 100. Level n requires 5 × (n − 1) × (n + 18) XP, capped at level 99. The 21 badges track distance, travel, local arrival time, consecutive days, detected headphone output and saved places. The city register uses up to 2,000 distinct normalized destination labels. Start a trip with accurate GPS and an internet connection to sync. Progress begins with v0.13. Deleting history leaves lifetime progress intact.
+
+Guest progress stays in this browser. Firebase stores account progress in progress13 and a restricted projection in showcase13. Profile visibility and blocks also apply to level, badges and cosmetics. A transaction checks the last counted arrival to prevent duplicates. The rules check the notebook, elapsed time, speed limits, level and unlocks. Client GPS and device reports are estimates and can be spoofed. Do not use XP for prizes with monetary value.
 
 ## Alarm sound
 
-[Open the sound controls](https://rafaeldmitry.github.io/Napzo-V0.12/app.html#sound) or tap the sound name next to Alarm mode. Settings also has a shortcut. Use Test audio to preview sound. Test on the main ticket respects the selected Sound, Vibrate or Both mode.
+[Open the sound controls](https://rafaeldmitry.github.io/Napzo-V0.13/app.html#sound) or tap the sound name next to Alarm mode. Settings also has a shortcut. Use Test audio to preview sound. Test on the main ticket respects the selected Sound, Vibrate or Both mode.
 
 - Choose one of eight built-in signals, all synthesized locally with Web Audio. No samples or third-party recordings are used. New imports accept up to 10 MB and 5 minutes per file. The first 30 seconds are selected by default. Move the start and end controls to choose up to 60 seconds without changing the original file. Looping repeats that selection. Previously saved selections remain available. The library can shuffle tracks and read supported MP3 title, artist and cover tags. A recording stops after one minute or when the tab is hidden.
 - Files, recordings and links are local to the browser, including across sign-out. Remove them from My audio or Links on shared devices. No audio is sent to Firebase. Clearing site data can remove files and preferences.
@@ -17,7 +25,7 @@ A travel alarm for passengers. Open the map, allow location access if you want t
 
 ## Profiles and people
 
-Open [My profile](https://rafaeldmitry.github.io/Napzo-V0.12/profile.html) from the account menu or My trips → Account. Choose a username and visibility. Profiles start private. The Google photo is optional. Changing a username releases it and changes the profile link.
+Open [My profile](https://rafaeldmitry.github.io/Napzo-V0.13/profile.html) from the account menu or My trips → Account. Choose a username and visibility. Profiles start private. The Google photo is optional. Changing a username releases it and changes the profile link.
 
 - Private profiles are hidden. Existing connections are retained.
 - Followers only lists a name and handle for signed-in people. Approved followers can see profile details and totals.
