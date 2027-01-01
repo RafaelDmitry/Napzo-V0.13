@@ -122,8 +122,9 @@ function celebrate9(demo){
 function roadmap9(){
  const entries=[
  ['0.11',tr('Profiles, privacy and user search','Profil, privasi dan pencarian pengguna')],
+ ['0.12',tr('Alarm sounds and audio outputs','Nada alarm dan output audio')],
  ['0.13',tr('Levels 1–99, achievements and rewards','Level 1–99, pencapaian dan hadiah')]
  ];
- modal('<h2>'+tr('Roadmap','Rencana versi')+'</h2><p>'+tr('Experimental plans. The current Lab runs v0.12.','Rencana eksperimen. Lab saat ini memakai v0.12.')+'</p>'+entries.map(([v,label])=>'<div class="row"><b>v'+v+'</b><span>'+label+'</span></div>').join('')+'<button class="link" id="toPrefs">'+tr('Back to settings','Kembali ke pengaturan')+'</button>');
+ modal('<h2>'+tr('Roadmap','Rencana versi')+'</h2><p>'+tr('Release history. The current Lab runs v0.13.','Riwayat versi. Lab saat ini memakai v0.13.')+'</p>'+entries.map(([v,label])=>'<div class="row"><b>v'+v+'</b><span>'+label+'</span></div>').join('')+'<button class="link" id="toPrefs">'+tr('Back to settings','Kembali ke pengaturan')+'</button>');
  $('toPrefs').onclick=settings
 }

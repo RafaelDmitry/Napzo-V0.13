@@ -24,7 +24,38 @@ const esc = (v) =>
         c
       ],
   );
+const {decorate, overview, collection, visitor}=await import('./collection.mjs');
+let progress13;
+async function save13(cmd,el){
+  const v=version;
+  el.disabled=true;
+  try {
+    const {after}=await Journey.change(session,cmd);
+    if(v!==version)return;
+    if('choice' in cmd&&Journey.rewards[cmd.choice].type==='tone'){
+      try{localStorage.removeItem('napzo.v13.standardTone')}catch{}
+    }
+    progress13=after;
+    style13();
+    collection(target(),after,view,save13);
+    const attr='pin' in cmd?'pin':'item';
+    document.querySelector('[data-'+attr+'="'+(cmd.pin??cmd.choice)+'"]')?.focus({preventScroll:true});
+    notice('');
+  } catch(e){
+    el.disabled=false;
+    if(v!==version)return;
+    notice(e.message==='full'?t('Unpin one badge first.','Lepas satu lencana dulu.'):t('Could not save. Try again.','Gagal menyimpan. Coba lagi.'));
+    $('notice').scrollIntoView({block:'nearest'});
+  }
+}
+function style13(){
+  const s=progress13||Journey.initial();
+  Journey.apply(s);
+  decorate(document.querySelector('.ticket'),s);
+}
 const titles = {
+  badges:t('Badges','Lencana'),
+  rewards:t('Rewards','Hadiah'),
   home: t("My profile", "Profil saya"),
   find: t("Find people", "Cari teman"),
   links: t("Connections", "Relasi"),
@@ -134,7 +165,7 @@ function shell() {
     '<div class="stub">' +
     note +
     "</div></div><nav>" +
-    ["home", "find", "links"].map((x) => link(x, x === base)).join("") +
+    ["home", "badges", "rewards", "find", "links"].map((x) => link(x, x === base)).join("") +
     (session ? action("logout", t("Sign out", "Keluar"), "", "") : "") +
     "</nav>";
 }
@@ -330,7 +361,7 @@ function home() {
       intro +
       "</div>" +
       links +
-      summary(stats) +
+      overview(progress13,session) + summary(stats) +
       '<div class="split"><h2>' +
       t("Trip activity", "Aktivitas perjalanan") +
       '</h2><select id="range" aria-label="' +
@@ -626,10 +657,11 @@ async function person(handle, v) {
     );
   const u = entry.id,
     following = network.outgoing.find((x) => x.b === u);
-  let p, other;
+  let p, other, card;
   try {
     p = await api.get("people", u);
     other = await api.get("metrics", u);
+    if(p)card=await session.progress(null,u).catch(()=>null);
   } catch (e) {
     if (e.code !== "permission-denied") throw e;
   }
@@ -673,7 +705,7 @@ async function person(handle, v) {
       follow +
       (other ? action("compare", t("Compare", "Bandingkan"), u) : "") +
       "</div>" +
-      (p
+      visitor(card) + (p
         ? other
           ? summary(other)
           : "<p>" + t("No activity yet.", "Belum ada aktivitas.") + "</p>"
@@ -688,6 +720,7 @@ async function person(handle, v) {
       action("report", t("Report", "Laporkan"), u, "") +
       "</div>",
   );
+  if(card)decorate(document.querySelector(".who"),card);
 }
 async function render() {
   const v = ++version,
@@ -695,6 +728,7 @@ async function render() {
     s = session;
   notice("");
   visited = null;
+  $("preview13").close();
   $("confirm").close();
   $("view").textContent = t("Loading…", "Memuat…");
   $("view").setAttribute("aria-busy", "true");
@@ -707,12 +741,16 @@ async function render() {
       } catch {}
       historyRows = Array.isArray(rows) ? rows : [];
       stats = totals(historyRows);
+      progress13=Journey.local();
       shell();
+      style13();
+      if(collection(k,progress13,view,save13))return;
       return k === "home" ? home() : view(loginPanel());
     }
     const db = await s.social();
     if (v !== version) return;
-    const [profile, links] = await Promise.all([
+    const [profile, links, ledger] = await Promise.all([
+      s.progress().catch(()=>null),
       db.get("people", s.uid),
       db.connections(),
     ]);
@@ -720,7 +758,10 @@ async function render() {
     api = db;
     own = profile;
     network = links;
+    progress13=ledger;
     shell();
+    style13();
+    if(collection(k,progress13,view,save13))return;
     if (k === "edit") return edit();
     if (k === "find") return find();
     if (["links", "requests", "following", "followers", "blocks"].includes(k))

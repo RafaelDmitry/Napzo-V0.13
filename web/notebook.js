@@ -8,7 +8,16 @@ const placeKey=p=>p.slice(2).map(n=>n.toFixed(5)).join(',');
 const shortPlace=p=>[String(p[0]).slice(0,180),String(p[1]||'').slice(0,300),p[2],p[3]];
 // Only distance and elapsed time are saved. Drop each GPS sample as soon as it is replaced.
 let meter11=null;
+let receipt13=null;
+function refresh13(){
+ const user=firebaseUser;
+ if(!user)return Journey.apply(Journey.local());
+ user.progress().then(s=>{if(firebaseUser===user)Journey.apply(s)}).catch(()=>{});
+}
+addEventListener('pageshow',refresh13);
+addEventListener('focus',()=>{if(!state)refresh13()});
 function beginMeter(){
+ receipt13=null;
  meter11={start:Date.now(),last:null,meters:0,fixes:0,owner:firebaseUser?.uid}
 }
 function measureStep(point,accuracy){
@@ -119,6 +128,8 @@ function applySession(next){
  // Retire pending reads and remove the former account's rows before any network call.
  syncVersion++;
  firebaseUser=next;accountMode=!!next;
+ Journey.apply(Journey.initial());
+ refresh13();
  googleCredential='';
  book=next?{saved:[],history:[]}:localBook();
  syncState=next?'loading':'ready';
@@ -283,6 +294,11 @@ async function changeBook(command){
    localStorage.setItem(bookKey,JSON.stringify(data));
    book=data
   }
+  if(command.category==='saved'&&command.op==='put'){
+   Journey.change(owner,{saved:book.saved.length}).then(({before,after})=>{
+    if(owner===firebaseUser&&after.saved>=10&&before.saved<10)tell(tr('Badge earned','Lencana baru')+' · Collector +50 XP')
+   }).catch(()=>bookProblem(tr('Progress sync failed','Sinkronisasi progres gagal')))
+  }
   return true
  }catch{
   bookProblem(accountMode?tr('Could not confirm sync. Check your connection and reload your trips.','Sinkronisasi belum terkonfirmasi. Periksa koneksi dan muat ulang perjalanan.'):tr('Cannot save here. Allow site storage and try again.','Gagal menyimpan. Izinkan penyimpanan situs lalu coba lagi.'));
@@ -303,7 +319,30 @@ function recordArrival(){
   }).find(Boolean);
   if(cityName)value.city=cityName.slice(0,90)
  }
- changeBook({op:'put',category:'history',entry:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),value})
+ const owner=firebaseUser,phones=mode!==1&&sound12.headphones();
+ if(backupFired)value.backup=true;
+ const saved=changeBook({op:'put',category:'history',entry:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),value});
+ receipt13={value,owner,result:saved.then(ok=>{
+   if(!Journey.valid(value))return {};
+   if(!ok||owner!==firebaseUser)return {failed:true};
+   return Journey.change(owner,{row:value,phones});
+ }).catch(()=>({failed:true}))}
+}
+async function showReceipt13(demo){
+ const ticket=receipt13;
+ if(!ticket)return;
+ const {before,after,failed}=await ticket.result;
+ if(ticket!==receipt13||ticket.owner!==firebaseUser||state||$('dialog').open)return;
+ const row=ticket.value;
+ const points=after?Journey.xp(after)-Journey.xp(before):0;
+ const fresh=after?Journey.earned(after).filter(i=>!Journey.earned(before).includes(i)):[];
+ const up=after&&Journey.level(after)>Journey.level(before);
+ const unlock=up?Journey.rewards.filter(r=>r.at>Journey.level(before)&&r.at<=Journey.level(after)):[];
+ const heading=demo?tr('Simulation complete','Simulasi selesai'):up?tr('Level up!','Naik level!')+' '+Journey.level(after):fresh.length?tr('New badge!','Lencana baru!'):tr('Alarm stopped','Alarm berhenti');
+ const details=typeof row.seconds==='number'?(row.meters==null?'':(row.meters/1000).toLocaleString(id?'id-ID':'en-GB',{maximumFractionDigits:2})+' km · ')+Math.floor(row.seconds/60)+tr(' min ',' mnt ')+row.seconds%60+tr(' s · ',' dtk · '):'';
+ const note=failed?tr('XP could not be saved. Check your connection.','XP gagal disimpan. Periksa koneksi.'):demo?tr('Practice trips earn no XP.','Simulasi tidak menambah XP.'):!points?tr('XP requires a new GPS trip of at least 25 m and 10 s.','XP memerlukan perjalanan GPS baru minimal 25 m dan 10 detik.'):'';
+ modal('<div class="receipt13"><div class="party13 '+(up||fresh.length?'jump13':'')+'">'+owl('cheer')+'</div><h2>'+heading+'</h2><strong>'+details+'+'+points+' XP</strong><p>'+note+fresh.map(i=>Journey.badges[i][0]).join(' · ')+'</p>'+(unlock.length?'<p>'+tr('Unlocked','Terbuka')+' · '+[...new Set(unlock.map(i=>i.name))].join(', ')+'</p>':'')+'<a href="profile.html">'+tr('My progress','Progres saya')+' →</a><button class="primary" id="done13">'+tr('Done','Selesai')+'</button></div>');
+ $('done13').onclick=()=>$('dialog').close()
 }
 const bookText=()=>tr({saved:'Saved',history:'History',account:'Account',title:'My trips',remove:'Remove',cancel:'Cancel',save:'Save',device:'This browser',cloud:'Account'},{saved:'Tersimpan',history:'Riwayat',account:'Akun',title:'Perjalanan',remove:'Hapus',cancel:'Batal',save:'Simpan',device:'Browser ini',cloud:'Akun'});
 function bookPage(tab,html){

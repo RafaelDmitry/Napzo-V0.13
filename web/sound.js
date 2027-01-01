@@ -143,9 +143,15 @@ const sound12 = (() => {
   const opened = () => !!panel()?.open;
   const active = () => pick(rows, cfg.key === "random" ? "" : cfg.key);
   const output = () => deviceName || tr("System default", "Bawaan perangkat");
+  const equippedTone=()=>document.documentElement?.dataset?.tone13;
+  function rewardTone(){
+    const tone=equippedTone();
+    try{if(tone&&localStorage.getItem('napzo.v13.standardTone')===tone)return ''}catch{}
+    return tone;
+  }
   const title = () =>
     cfg.source === "tone"
-      ? names()[cfg.tone]
+      ? rewardTone()||names()[cfg.tone]
       : cfg.source === "youtube"
         ? "YouTube"
         : cfg.key === "random"
@@ -425,7 +431,7 @@ const sound12 = (() => {
       sweep,
       peak = 0.22,
       attack = 0.023,
-    ] of tones[index][4])
+    ] of (!entry.backup&&rewardTone()?[Journey.sounds[rewardTone()]]:tones[index][4]))
       for (const delay of times) {
         const t = origin + delay,
           o = ctx.createOscillator(),
@@ -927,10 +933,11 @@ const sound12 = (() => {
   function tonePage() {
     const captions = tones.map((tone) => tr(tone[2], tone[3]));
     return (
+      (equippedTone()?'<div class="toneRows"><button data-award="use" aria-pressed="'+(!!rewardTone()&&cfg.source==='tone')+'"><span>'+equippedTone()+'</span><small>'+tr('Reward','Hadiah')+'</small></button></div>':'')+
       '<div class="toneRows">' +
       names()
         .map((name, i) => {
-          const selected = cfg.source === "tone" && i === cfg.tone;
+          const selected = cfg.source === "tone" && !rewardTone() && i === cfg.tone;
           return (
             '<button data-tone="' +
             i +
@@ -1230,7 +1237,12 @@ const sound12 = (() => {
       $("sndTabs").querySelector('[aria-pressed="true"]').focus();
       return;
     }
+    if(a.award){
+      try{localStorage.removeItem('napzo.v13.standardTone')}catch{}
+      return select('tone');
+    }
     if (a.tone !== undefined) {
+      if(equippedTone())try{localStorage.setItem('napzo.v13.standardTone',equippedTone())}catch{}
       select("tone", { tone: +a.tone });
       $("sndSource").querySelector('[aria-pressed="true"]').focus();
       return;
@@ -1328,6 +1340,7 @@ const sound12 = (() => {
     save();
   }
   function init() {
+    window.addEventListener("napzo-style",label);
     $("soundOpen").onclick = open;
     panel().addEventListener("click", click);
     panel().addEventListener("input", input);
@@ -1351,5 +1364,5 @@ const sound12 = (() => {
     });
     load();
   }
-  return { init, label, open, stop, arm, tick, test, snooze: () => cfg.snooze };
+  return { init, label, open, stop, arm, tick, test, headphones:()=>!!device&&/headphone|earphone|headset|earbud|airpods|buds|tws|in.ear/i.test(deviceName), snooze: () => cfg.snooze };
 })();

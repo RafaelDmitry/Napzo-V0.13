@@ -15,7 +15,7 @@
       function openSharedView() {
         if (/^#(?:app|zozo-(?:walk|travel|sleep|wake|alarm))$/.test(location.hash)) {
           const params = new URLSearchParams(location.search);
-          params.set("v", "12.6");
+          params.set("v", "13.0");
           location.replace("app.html?" + params + (location.hash === "#app" ? "" : location.hash));
         }
       }
@@ -23,12 +23,12 @@
       addEventListener("hashchange", openSharedView);
     </script>
     <link rel="stylesheet" href="railway.css" />
-    <link rel="stylesheet" href="travel-owl.css?v=12.6" />
-    <link rel="stylesheet" href="guide-intro.css?v=12.6" />
-    <script src="railway.js?v=12.6" defer></script>
-    <script src="travel-owl.js?v=12.6" defer></script>
-    <script src="guide-intro.js?v=12.6" defer></script>
-  </head>
+    <link rel="stylesheet" href="travel-owl.css?v=13.0" />
+    <link rel="stylesheet" href="guide-intro.css?v=13.0" />
+    <script src="railway.js?v=13.0" defer></script>
+    <script src="travel-owl.js?v=13.0" defer></script>
+    <script src="guide-intro.js?v=13.0" defer></script>
+  <style>.progressLink{padding:7px 6px;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none}.progressLink:hover{text-decoration:underline}footer>div{flex-wrap:wrap}</style></head>
   <body>
     <header>
       <a class="brand" href="#" aria-label="Napzo">
@@ -53,10 +53,12 @@
     </header>
     <nav id="profileMenu" hidden>
       <a href="profile.html" data-idn="Profil saya">My profile</a>
+      <a href="profile.html#badges" data-idn="Lencana">Badges</a>
+      <a href="profile.html#rewards" data-idn="Hadiah">Rewards</a>
       <a href="profile.html#find" data-idn="Cari pengguna">Find people</a>
-      <a href="app.html?v=12.6#saved" data-idn="Perjalanan">My trips</a>
-      <a href="app.html?v=12.6#sound" data-idn="Suara alarm">Alarm sound</a>
-      <a href="app.html?v=12.6#settings" data-idn="Pengaturan">Settings</a>
+      <a href="app.html?v=13.0#saved" data-idn="Perjalanan">My trips</a>
+      <a href="app.html?v=13.0#sound" data-idn="Suara alarm">Alarm sound</a>
+      <a href="app.html?v=13.0#settings" data-idn="Pengaturan">Settings</a>
       <button id="profileLogout" data-idn="Keluar">Sign out</button>
     </nav>
     <section id="landing">
@@ -68,7 +70,7 @@
         <h1>Napzo</h1>
         <p class="slogan">Rest easy. Arrive awake.</p>
         <div class="actions">
-          <a class="card primary" href="app.html?v=12.6" id="openApp">
+          <a class="card primary" href="app.html?v=13.0" id="openApp">
             <i data-i="globe"></i>
             <span data-idn="Buka di Browser">Open in Browser</span>
             <i data-i="arrow"></i>
@@ -159,12 +161,13 @@
       </main>
       <footer>
         <div>
+          <a class="progressLink" href="profile.html" data-idn="Progres">Progress</a>
           <button data-act="github">GitHub</button>
           <button data-act="linkedin">LinkedIn</button>
           <button data-act="privacy" data-idn="Privasi">Privacy</button>
           <button data-act="terms" data-idn="Ketentuan">Terms</button>
         </div>
-        <small>© 2026 Napzo &nbsp; · &nbsp; Railway v0.12</small>
+        <small>© 2026 Napzo &nbsp; · &nbsp; Railway v0.13</small>
       </footer>
     </section>
     <dialog id="modal" aria-labelledby="modalTitle">

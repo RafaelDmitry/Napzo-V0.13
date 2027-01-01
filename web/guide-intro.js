@@ -2,7 +2,7 @@
 (() => {
   const landing = document.getElementById('landing');
   const guide = document.querySelector('.guideBtn, #guide');
-  const key = 'napzo.v012.guideShown';
+  const key = 'napzo.v013.guideShown';
   if (!guide || (location.hash && location.hash !== '#') || document.querySelector('dialog[open]')) return;
   try { if (localStorage.getItem(key)) return; } catch {}
 

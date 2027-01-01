@@ -1,7 +1,7 @@
 "use strict";
 // Set only public HTTPS links. Empty links are labelled "Coming soon".
 const links = {
-  github: "https://github.com/RafaelDmitry/Napzo-V0.12",
+  github: "https://github.com/RafaelDmitry/Napzo-V0.13",
   linkedin: "",
   direct: "",
   googlePlay: "",
@@ -212,7 +212,7 @@ function feedback() {
       return;
     }
     const out = [
-      "Napzo v0.12 · " + f.category.selectedOptions[0].textContent,
+      "Napzo v0.13 · " + f.category.selectedOptions[0].textContent,
       rating + "/5",
       f.message.value.trim(),
       f.anonymous.checked ? tr("Anonymous", "Anonim") : f.email.value,
@@ -235,7 +235,7 @@ function feedback() {
 }
 function action(key) {
   if (key === "login") {
-    if(!landingSession)return location.assign('app.html?v=12.6#account');
+    if(!landingSession)return location.assign('app.html?v=13.0#account');
     const menu=$('profileMenu'),button=document.querySelector('.sign');
     menu.hidden=!menu.hidden;
     button.setAttribute('aria-expanded',String(!menu.hidden));
@@ -278,8 +278,8 @@ function action(key) {
         tr("Privacy", "Privasi"),
         "<p>" +
           tr(
-            "GPS requires permission. Your browser calculates distances. Saved destinations and alarm history stay in this browser unless you switch to your account. Account mode saves new entries separately. You stay signed in on this browser until you sign out or the session expires.",
-            "GPS memerlukan izin. Browser menghitung jarak. Tempat tersimpan dan riwayat alarm disimpan di browser ini. Di mode akun, entri baru disimpan terpisah. Kamu tetap masuk di browser ini sampai keluar atau sesi berakhir.",
+            "Progress syncs when signed in. Your profile audience can see your level, badges and style. Trip totals and city names used for XP stay in your private progress record. GPS requires permission. Your browser calculates distances. Saved destinations and alarm history stay in this browser unless you switch to your account. Account mode saves new entries separately. You stay signed in on this browser until you sign out or the session expires.",
+            "Progres tersinkron saat masuk. Level, lencana dan gaya mengikuti privasi profil. Total perjalanan dan daftar kota untuk XP tetap privat. GPS memerlukan izin. Browser menghitung jarak. Tempat tersimpan dan riwayat alarm disimpan di browser ini. Di mode akun, entri baru disimpan terpisah. Kamu tetap masuk di browser ini sampai keluar atau sesi berakhir.",
           ) +
           "</p><p>" +
           tr(
@@ -365,7 +365,7 @@ function hideProfileMenu(){
   document.querySelector('.sign').setAttribute('aria-expanded','false')
 }
 $('profileLogout').onclick=async()=>{
-  try{await landingSession?.logout()}catch{location.assign('app.html?v=12.6#account')}
+  try{await landingSession?.logout()}catch{location.assign('app.html?v=13.0#account')}
 };
 document.addEventListener('click',e=>{if(!e.target.closest('#profileMenu,.sign'))hideProfileMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('profileMenu').hidden){hideProfileMenu();document.querySelector('.sign').focus()}});

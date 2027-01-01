@@ -1,0 +1,400 @@
+.pass13 {
+  border-block: 1px dashed var(--line);
+  margin: 20px 0 15px;
+  padding: 20px 0 7px;
+  font-variant-numeric: tabular-nums;
+}
+.pass13 h2 {
+  font-size: 32px;
+  color: var(--amber);
+}
+.pass13 b {
+  font-size: 20px;
+}
+.pass13 .split {
+  gap: 2px 12px;
+  margin: 0;
+}
+.pass13 span {
+  color: var(--muted);
+}
+.pass13 progress,
+.line13 progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  border: none;
+  background: var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 12px 0 2px;
+}
+.pass13 progress::-webkit-progress-bar,
+.line13 progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.pass13 progress::-webkit-progress-value,
+.line13 progress::-webkit-progress-value {
+  background: var(--accent);
+}
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.lifetime13 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.section13 {
+  margin-top: 26px;
+  color: var(--accent);
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 10px;
+}
+.line13 {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.line13 progress {
+  height: 4px;
+  margin: 6px 0;
+  max-width: 230px;
+}
+.line13 button {
+  min-width: 48px;
+}
+.line13 button[aria-pressed="true"] {
+  color: var(--amber);
+}
+.locked13 svg {
+  filter: saturate(0.35);
+  opacity: 0.8;
+}
+.chip13 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 14px 0 0;
+  font-weight: 800;
+}
+.chip13 svg {
+  width: 28px;
+}
+.guest13,
+.lifetime13 + div {
+  margin: 16px 0;
+}
+.reward13 {
+  width: 100%;
+  text-align: left;
+  color: var(--fg);
+  font-weight: 600;
+}
+.reward13:hover {
+  background: var(--field);
+  text-decoration: none;
+}
+.reward13 strong {
+  font: 550 20px Fredoka;
+}
+.reward13 span:last-child {
+  color: var(--accent);
+  font-size: 14px;
+}
+#preview13 {
+  width: min(380px, 92vw);
+}
+.stage13 {
+  display: grid;
+  place-items: center;
+  height: 164px;
+  background: var(--field);
+  margin-top: 16px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.stage13 .swatch13 {
+  transform: scale(2.25);
+}
+.swatch13 {
+  display: flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  color: var(--swatch);
+  position: relative;
+}
+.swatch13 img {
+  width: 30px;
+}
+.frame13 {
+  border: 4px double var(--swatch);
+  border-radius: 50%;
+}
+.cover13 {
+  border-radius: 7px;
+}
+.pin13 i {
+  display: block;
+  width: 31px;
+  height: 31px;
+  transform: rotate(-45deg);
+  background: var(--swatch);
+  border-radius: 50% 50% 50% 0;
+  box-shadow:
+    inset 0 0 0 8px var(--swatch),
+    inset 0 0 0 16px #292340;
+}
+.theme13 i {
+  height: 36px;
+  width: 15px;
+  border-radius: 12px;
+  background: var(--swatch);
+}
+.theme13 i:first-child {
+  background: color-mix(in srgb, var(--swatch), #130c29 60%);
+}
+.theme13 i:last-child {
+  background: color-mix(in srgb, var(--swatch), white 60%);
+}
+[data-cover]:is(.ticket, .who) .avatar {
+  box-shadow: 0 0 0 3px var(--rim);
+}
+[data-cover]:not([data-cover=""]).who {
+  padding: 16px;
+  border-radius: 14px;
+  color: white;
+}
+[data-cover]:not([data-cover=""]).who small {
+  color: white;
+}
+[data-cover="Contour"] .track,
+[data-cover="Contour"]:is(.who, .swatch13) {
+  background: repeating-radial-gradient(
+    ellipse at 95% -50%,
+    #154651 0 10px,
+    #32807b 11px 12px
+  );
+}
+[data-cover="Night train"] .track,
+[data-cover="Night train"]:is(.who, .swatch13) {
+  background:
+    radial-gradient(circle, #ffe8af 1px, transparent 1.6px) 0 0/28px 33px,
+    linear-gradient(#191941, #58478b);
+}
+[data-cover="Aurora"] .track,
+[data-cover="Aurora"]:is(.who, .swatch13) {
+  background: linear-gradient(125deg, #192142, #2c766d, #443480, #192142);
+  background-size: 210%;
+}
+[data-cover="Polaris"] .track,
+[data-cover="Polaris"]:is(.who, .swatch13) {
+  background: repeating-conic-gradient(
+    at 50% 120%,
+    #25204c 0 8deg,
+    #66407d 8deg 16deg
+  );
+}
+:root[data-theme13]:not([data-theme13=""]) {
+  --accent: var(--theme13);
+  --lav: var(--theme13);
+  --btn: color-mix(in srgb, var(--theme13), #211037 66%);
+  --selected: color-mix(in srgb, var(--theme13), #18102c 76%);
+  --field: color-mix(in srgb, var(--theme13), #131123 91%);
+  --panel: var(--field);
+  --head: color-mix(in srgb, var(--theme13), #0c0b18 95%);
+}
+:root:is(.day, .light)[data-theme13]:not([data-theme13=""]) {
+  --accent: var(--btn);
+  --lav: var(--btn);
+  --field: color-mix(in srgb, var(--theme13), white 82%);
+  --selected: color-mix(in srgb, var(--theme13), white 60%);
+  --head: #fffcf9;
+}
+:is([data-theme13="Twilight"], [data-theme13="Polaris"]) :is(.track, #ticket) {
+  background: linear-gradient(
+    125deg,
+    var(--field),
+    color-mix(in srgb, var(--theme13), var(--field) 85%)
+  );
+}
+[data-pin13]:not([data-pin13=""]) .marker svg path {
+  fill: var(--pin13);
+  stroke: #281e4a;
+}
+[data-pin13]:not([data-pin13=""]) .marker svg circle {
+  fill: #302350;
+}
+[data-pin13="North Star"] .marker svg circle,
+[data-pin13="Polaris"] .marker svg circle,
+[data-sample="North Star"] i:after,
+[data-sample="Polaris"].pin13 i:after {
+  content: "";
+  display: block;
+  background: #302350;
+  clip-path: polygon(
+    50% 0,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0 50%,
+    38% 38%
+  );
+  width: 21px;
+  height: 21px;
+  margin: 5px;
+  transform: rotate(45deg);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.effect13:before,
+[data-effect13]:not([data-effect13=""]) body[data-state="ring"] #nap:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--swatch, var(--effect13));
+  border-radius: 50%;
+  pointer-events: none;
+}
+[data-sample="Sparks"]:before,
+[data-sample="Polaris"]:before,
+[data-effect13="Sparks"] #nap:before,
+[data-effect13="Polaris"] #nap:before {
+  border-style: dashed !important;
+  border-width: 4px !important;
+}
+.receipt13 {
+  text-align: center;
+}
+.receipt13 a {
+  color: var(--lav);
+  display: block;
+  padding: 14px;
+}
+.party13 {
+  width: 125px;
+  margin: 0 auto;
+  position: relative;
+}
+.party13 svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.jump13:after {
+  content: "✦";
+  color: #ffb742;
+  font-size: 34px;
+  position: absolute;
+  top: 5%;
+  right: -4%;
+  text-shadow:
+    -125px 18px #ab8dff,
+    12px 42px #76d9b9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jump13 {
+    animation: hop13 0.66s ease-out;
+  }
+  [data-cover="Aurora"] .track,
+  [data-cover="Aurora"]:is(.who, .swatch13) {
+    animation: sky13 4s ease-in-out 2 alternate;
+  }
+  [data-cover="Night train"] .track,
+  [data-cover="Night train"]:is(.who, .swatch13) {
+    animation: sky13 3s linear 2;
+  }
+  .stage13 .effect13:before,
+  [data-effect13]:not([data-effect13=""]) body[data-state="ring"] #nap:before {
+    animation: wave13 0.95s ease-out 4;
+  }
+  [data-pin13="Beacon"] .marker svg,
+  [data-pin13="Polaris"] .marker svg,
+  .stage13 [data-sample="Beacon"] i {
+    animation: beacon13 1.4s ease-out 3;
+  }
+}
+@keyframes sky13 {
+  to {
+    background-position: 100% 0;
+  }
+}
+@keyframes hop13 {
+  35% {
+    transform: translateY(-13px) rotate(-6deg);
+  }
+  72% {
+    transform: translateY(1px) rotate(3deg);
+  }
+}
+@keyframes wave13 {
+  from {
+    transform: scale(0.68);
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+}
+@keyframes beacon13 {
+  50% {
+    filter: drop-shadow(0 0 8px #00eacc);
+  }
+}
+@media (max-width: 760px) {
+  aside nav {
+    column-gap: 16px;
+    row-gap: 0;
+  }
+  .ticket[data-cover]:not([data-cover=""]) .track {
+    display: block;
+    grid-column: 1/-1;
+    margin: -14px -16px -26px;
+    width: calc(100% + 32px);
+    height: 64px;
+  }
+  .ticket[data-cover]:not([data-cover=""]) .avatar {
+    grid-row: 2/4;
+  }
+  .line13 {
+    gap: 10px;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .line13 > svg,
+  .line13 > .swatch13 {
+    width: 44px;
+  }
+  .line13 h3 {
+    font-size: 18px;
+  }
+  .line13 small {
+    font-size: 13px;
+  }
+}
+
+:root.still :is(.jump13, .marker svg),
+:root.still #nap:before {
+  animation: none !important;
+}
+@media (max-width: 760px) {
+  aside nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 6px;
+  }
+  aside nav a,
+  aside nav button {
+    justify-content: center;
+    font-size: 14px;
+    text-align: center;
+  }
+  aside nav a[aria-current] {
+    box-shadow: inset 0 -2px var(--accent);
+  }
+}
