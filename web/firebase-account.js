@@ -34,6 +34,13 @@ async function initialize() {
       uid:user.uid,
       photo:/^https:\/\/lh[0-9]\.googleusercontent\.com\//.test(user.photoURL||'')?user.photoURL:'',
       name:user.displayName||'',
+      async inventoryAccess(){
+        const f=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js');
+        if(auth.currentUser!==user)throw Error('Session changed');
+        const grant=f.doc(f.getFirestore(app),'inventoryAccess13',user.uid);
+        const result=await f.getDocFromServer(grant);
+        return auth.currentUser===user && result.data()?.allRewards===true;
+      },
       async progress(cmd,visitor){
         const f=await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js');
         if(auth.currentUser!==user)throw Error('Session changed');
@@ -44,7 +51,11 @@ async function initialize() {
         if(!cmd)return (await f.getDocFromServer(ref)).data()||Journey.initial();
         return f.runTransaction(db,async tx=>{
           const before=(await tx.get(ref)).data()||Journey.initial();
-          const after=Journey.advance(before,cmd);
+          const needsGrant=Number.isInteger(cmd.choice) &&
+            !Journey.canEquip(before,Journey.rewards[cmd.choice]);
+          const fullAccess=needsGrant &&
+            (await tx.get(f.doc(db,'inventoryAccess13',user.uid))).data()?.allRewards===true;
+          const after=Journey.advance(before,cmd,fullAccess);
           if(auth.currentUser!==user)throw Error('Session changed');
           if(JSON.stringify(before)!==JSON.stringify(after)){
             tx.set(ref,after);

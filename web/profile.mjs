@@ -1,4 +1,4 @@
-import { prepare } from "./firebase-account.js";
+import { prepare } from "./firebase-account.js?v=13.2";
 import { bars, totals } from "./social-store.mjs";
 const $ = (id) => document.getElementById(id);
 const read = (k) => {
@@ -24,8 +24,8 @@ const esc = (v) =>
         c
       ],
   );
-const {decorate, overview, collection, visitor}=await import('./collection.mjs');
-let progress13;
+const {decorate, overview, collection, visitor}=await import('./collection.mjs?v=13.2');
+let progress13, fullInventory=false;
 async function save13(cmd,el){
   const v=version;
   el.disabled=true;
@@ -37,7 +37,7 @@ async function save13(cmd,el){
     }
     progress13=after;
     style13();
-    collection(target(),after,view,save13);
+    collection(target(),after,view,save13,fullInventory);
     const attr='pin' in cmd?'pin':'item';
     document.querySelector('[data-'+attr+'="'+(cmd.pin??cmd.choice)+'"]')?.focus({preventScroll:true});
     notice('');
@@ -366,7 +366,7 @@ function home() {
       intro +
       "</div>" +
       links +
-      overview(progress13,session) + summary(stats) +
+      overview(progress13,session,fullInventory) + summary(stats) +
       '<div class="split"><h2>' +
       t("Trip activity", "Aktivitas perjalanan") +
       '</h2><select id="range" aria-label="' +
@@ -733,6 +733,7 @@ async function render() {
     s = session;
   notice("");
   visited = null;
+  fullInventory=false;
   $("preview13").close();
   $("confirm").close();
   $("view").textContent = t("Loading…", "Memuat…");
@@ -749,24 +750,27 @@ async function render() {
       progress13=Journey.local();
       shell();
       style13();
-      if(collection(k,progress13,view,save13))return;
+      if(collection(k,progress13,view,save13,fullInventory))return;
       return k === "home" ? home() : view(loginPanel());
     }
     const db = await s.social();
     if (v !== version) return;
-    const [profile, links, ledger] = await Promise.all([
+    const [profile, links, ledger, access] = await Promise.all([
       db.get("people", s.uid),
       db.connections(),
       s.progress().catch(() => null),
+      ["home","rewards"].includes(k) && s.inventoryAccess
+        ? s.inventoryAccess().catch(() => false) : false,
     ]);
     if (v !== version) return;
     api = db;
     own = profile;
     network = links;
     progress13=ledger;
+    fullInventory=access===true;
     shell();
     style13();
-    if(collection(k,progress13,view,save13))return;
+    if(collection(k,progress13,view,save13,fullInventory))return;
     if (k === "edit") return edit();
     if (k === "find") return find();
     if (["links", "requests", "following", "followers", "blocks"].includes(k))

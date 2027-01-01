@@ -101,7 +101,9 @@ const Journey = (() => {
     Number.isInteger(r.meters) &&
     r.meters >= 25 &&
     r.meters <= r.seconds * [125, 55, 70, 65, 370, 50, 12][r.transport] + 50;
-  function advance(prev, cmd) {
+  const canEquip = (s, item, fullAccess = false) =>
+    !!item && (fullAccess === true || item.at <= level(s));
+  function advance(prev, cmd, fullAccess = false) {
     const s = structuredClone(prev),
       { row, choice, pin } = cmd;
     if (cmd.saved != null)
@@ -133,7 +135,7 @@ const Journey = (() => {
     }
     if (Number.isInteger(choice)) {
       const item = rewards[choice];
-      if (!item || item.at > level(s)) throw Error("locked");
+      if (!canEquip(s, item, fullAccess)) throw Error("locked");
       if (s.wear[item.type] === choice) delete s.wear[item.type];
       else s.wear[item.type] = choice;
     }
@@ -202,6 +204,7 @@ const Journey = (() => {
     level,
     valid,
     advance,
+    canEquip,
     show,
     local,
     change,

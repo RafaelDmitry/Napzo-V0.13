@@ -79,7 +79,7 @@ export function visitor(c) {
   if (!c) return "";
   return `<div class="guest13"><h2>Level ${c.level}</h2>${chips(c.pins)}<details><summary>${t("Achievements", "Pencapaian")} · ${c.badges.length}/21</summary>${chips(c.badges)}</details></div>`;
 }
-function progress(s) {
+function progress(s, fullAccess) {
   const n = J.level(s),
     x = J.xp(s),
     goal = J.threshold(n + 1),
@@ -88,9 +88,9 @@ function progress(s) {
   return `<div class="pass13"><div class="split"><h2>Level ${n}</h2><b>${fmt(x)} XP</b></div>
  <progress aria-label="Level ${n}" value="${n === 99 ? 1 : x - base}" max="${n === 99 ? 1 : goal - base}"></progress>
  <div class="split"><span>${n === 99 ? t("Maximum level", "Level tertinggi") : fmt(goal - x) + t(" XP to level ", " XP ke level ") + (n + 1)}</span>
- ${next ? `<a href="#rewards">${next.name} · Lv. ${next.at} →</a>` : ""}</div></div>`;
+ ${fullAccess ? '<a href="#rewards">'+t('Admin · All rewards','Admin · Semua hadiah')+' →</a>' : next ? `<a href="#rewards">${next.name} · Lv. ${next.at} →</a>` : ""}</div></div>`;
 }
-export function overview(s, session) {
+export function overview(s, session, fullAccess = false) {
   if (!s)
     return (
       "<p>" +
@@ -101,7 +101,7 @@ export function overview(s, session) {
       "</p>"
     );
   return (
-    progress(s) +
+    progress(s, fullAccess) +
     `<div class="lifetime13"><strong>${fmt(s.meters / 1000)} km</strong> · ${fmt(s.trips)} ${units.trips} · ${fmt(s.cities.length)} ${t("cities", "kota")}
  <small>${t("Since v0.13", "Sejak v0.13")} · ${session ? t("Synced to account", "Tersinkron ke akun") : t("This browser only", "Hanya di browser ini")}</small></div>
  ${chips(s.pins)}
@@ -152,8 +152,7 @@ function art(item) {
 }
 let filter = "all",
   audio;
-function inventory(s) {
-  const level = J.level(s);
+function inventory(s, fullAccess) {
   return (
     `<div class="split"><h1>${t("Rewards", "Hadiah")}</h1><select id="filter13" aria-label="${t("Category", "Kategori")}">${Object.entries(
       { all: t("All rewards", "Semua hadiah"), ...categories },
@@ -163,14 +162,14 @@ function inventory(s) {
           `<option value="${k}" ${filter === k ? "selected" : ""}>${v}</option>`,
       )
       .join("")}</select></div>
- ${progress(s)}
- <p>${t("Preview any reward. Switch unlocked items at any time.", "Coba tampilan semua hadiah. Ganti hadiah yang sudah terbuka kapan saja.")}</p>` +
+ ${progress(s, fullAccess)}
+ <p>${fullAccess ? t("You can use all rewards. Trips and achievements still earn XP as usual.", "Semua hadiah bisa kamu pakai. Perjalanan dan pencapaian tetap menghasilkan XP seperti biasa.") : t("Preview any reward. Switch unlocked items at any time.", "Coba tampilan semua hadiah. Ganti hadiah yang sudah terbuka kapan saja.")}</p>` +
     J.rewards
       .filter((item) => filter === "all" || filter === item.type)
       .map((item) => {
         const { name, at, type, i } = item,
           worn = s.wear[type] === i;
-        return `<button class="line13 reward13" data-item="${i}">${art(item)}<span><strong>${name}</strong><small>${categories[type]} · Lv. ${at}</small></span><span>${worn ? t("Equipped", "Dipakai") : level < at ? t("Locked", "Terkunci") : t("Unlocked", "Terbuka")} ›</span></button>`;
+        return `<button class="line13 reward13" data-item="${i}">${art(item)}<span><strong>${name}</strong><small>${categories[type]} · Lv. ${at}</small></span><span>${worn ? t("Equipped", "Dipakai") : !J.canEquip(s, item, fullAccess) ? t("Locked", "Terkunci") : t("Unlocked", "Terbuka")} ›</span></button>`;
       })
       .join("")
   );
@@ -194,18 +193,18 @@ function listen(name) {
     o.stop(start + duration);
   }
 }
-export function collection(k, s, view, save) {
+export function collection(k, s, view, save, fullAccess) {
   if (!["badges", "rewards"].includes(k)) return false;
   if (!s) {
     view(overview(null));
     return true;
   }
-  view(k === "badges" ? wall(s) : inventory(s));
+  view(k === "badges" ? wall(s) : inventory(s, fullAccess));
   const filterBox = document.getElementById("filter13");
   if (filterBox)
     filterBox.onchange = () => {
       filter = filterBox.value;
-      collection(k, s, view, save);
+      collection(k, s, view, save, fullAccess);
       document.getElementById("filter13").focus();
     };
   for (const el of document.querySelectorAll("[data-pin]"))
@@ -218,9 +217,9 @@ export function collection(k, s, view, save) {
       box.innerHTML = `<form method="dialog"><small>${categories[item.type]} · Level ${item.at}</small><h2>${item.name}</h2>
    <div class="stage13">${art(item)}</div>
    ${item.type === "tone" ? '<button type="button" id="listen13">▷ ' + t("Play preview", "Dengarkan") + "</button><p>" + t("Plays when Built-in alarm is selected.", "Berbunyi saat memilih Nada bawaan.") + "</p>" : ""}
-   ${item.at > J.level(s) ? "<p>" + t("Unlock at level ", "Terbuka pada level ") + item.at + "</p>" : ""}
+   ${!J.canEquip(s, item, fullAccess) ? "<p>" + t("Unlock at level ", "Terbuka pada level ") + item.at + "</p>" : ""}
    <div class="split"><button>${t("Close", "Tutup")}</button>
-   ${item.at <= J.level(s) ? '<button value="use" class="primary">' + (s.wear[item.type] === choice ? t("Remove", "Lepas") : t("Equip", "Pakai")) + "</button>" : ""}</div></form>`;
+   ${J.canEquip(s, item, fullAccess) ? '<button value="use" class="primary">' + (s.wear[item.type] === choice ? t("Remove", "Lepas") : t("Equip", "Pakai")) + "</button>" : ""}</div></form>`;
       box.returnValue = "";
       box.onclose = () => {
         audio?.close();
